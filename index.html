@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="airt-id" content="backyard-cricket-scorer">
+<meta name="airt-version" content="1.0">
+<title>Backyard cricket scorer</title>
+<style>
+:root{--grass:#2f7d3a;--deep:#1d5226;--sky:#0b6e99;--sand:#fff6e0;--coral:#d9472b;--sun:#ffc93c;--ink:#1f2a30;--muted:#5d6b72;--line:#ecd9ad;--card:#fff;--ice:#e9f4f9;--pale:#e8f3e6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--sand);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:0 12px 40px}
+header.top{background:var(--grass);color:#fff;padding:16px 14px 14px;border-bottom:6px solid var(--sun);text-align:center}
+header.top h1{margin:0;font-size:24px;line-height:1.2}
+header.top p{margin:6px 0 0;font-size:15px;opacity:.95}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+h2{font-size:19px;margin:0 0 8px;color:var(--deep)}
+.small{font-size:14px;color:var(--muted);margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:stretch}
+.f{display:block;font-size:14px;font-weight:600;color:var(--deep);margin-top:10px}
+.f input,.f select{margin-top:4px}
+.two{display:flex;gap:8px}.two .f{flex:1 1 0;min-width:0}
+input[type=text],select{width:100%;min-height:48px;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.tk{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:10px;padding:6px 12px 6px 8px;border:2px solid var(--line);border-radius:10px;font-weight:700;cursor:pointer;background:#fff}
+.tk input{width:26px;height:26px;margin:0;flex:none;accent-color:var(--grass)}
+.tk small{display:block;font-weight:400;color:var(--muted)}
+button.b{min-height:48px;min-width:48px;padding:8px 16px;border-radius:10px;border:2px solid var(--grass);background:#fff;color:var(--grass);font:inherit;font-weight:700;cursor:pointer}
+button.b.main{background:var(--grass);color:#fff}
+button.b.big{flex:1 1 200px;font-size:19px;min-height:56px}
+button.b.warn{border-color:var(--coral);color:var(--coral)}
+button.b.warn.armed{background:var(--coral);color:#fff}
+button.b:disabled{opacity:.35;cursor:default}
+.msg{min-height:22px;margin:10px 0 0;font-weight:600;color:var(--grass)}
+.msg.err{color:var(--coral);background:#fdece8;border-left:6px solid var(--coral);padding:8px 10px;border-radius:8px}
+.board{background:var(--deep);color:#fff;border-color:var(--deep);text-align:center}
+.board h2{color:var(--sun);margin:0}
+.score{font-size:64px;font-weight:900;line-height:1.05;margin:6px 0 2px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.overs{font-size:20px;font-weight:700;margin:0}
+.need{font-size:17px;font-weight:700;margin:8px 0 0;color:var(--sun)}
+.balls{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px;min-height:36px;align-items:center}
+.balls .lbl{font-size:14px;opacity:.85;margin-right:2px}
+.ball{min-width:34px;height:34px;border-radius:17px;background:#fff;color:var(--ink);font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;font-size:15px}
+.ball.r4,.ball.r6{background:var(--sun)}
+.ball.out{background:var(--coral);color:#fff}
+.ball.wd{background:var(--ice);color:var(--sky)}
+.tipon{background:#fff3cc;color:var(--ink);border-left:6px solid var(--sun);border-radius:8px;padding:8px 10px;margin-top:12px;font-weight:700;text-align:left}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.pad button{min-height:72px;font-size:30px;font-weight:900;border-radius:14px;border:2px solid var(--grass);background:#fff;color:var(--deep);cursor:pointer;font-family:inherit;padding:4px}
+.pad button small{display:block;font-size:13px;font-weight:700;line-height:1.1}
+.pad button.r4,.pad button.r6{background:#fff3cc;border-color:#d9a21b}
+.pad button.wd{background:var(--ice);border-color:var(--sky);color:var(--sky);font-size:22px}
+.pad button.out{grid-column:span 2;background:var(--coral);border-color:var(--coral);color:#fff;font-size:26px}
+.pad button.undo{grid-column:span 3;min-height:52px;font-size:18px;background:#fff;color:var(--muted);border-color:var(--line)}
+.pad button:disabled{opacity:.35;cursor:default}
+.over{background:var(--pale);border-left:6px solid var(--grass);border-radius:8px;padding:10px;margin-top:10px;font-weight:700}
+.over.win{background:#fff3cc;border-left-color:#d9a21b;font-size:19px;color:var(--deep)}
+.first{font-weight:700;color:var(--deep)}
+.tip{background:var(--ice);border-left:6px solid var(--sky)}
+.tip p{margin:6px 0}
+.foot{margin-top:18px;font-size:13px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Backyard cricket scorer</h1>
+  <p>Two teams, big buttons. Saved on this phone only.</p>
+</header>
+<main class="wrap">
+  <section class="card" id="setupCard">
+    <h2>1. Set up the match</h2>
+    <label class="f">Batting first<input type="text" id="t1" maxlength="24" autocomplete="off" placeholder="e.g. The Possums"></label>
+    <label class="f">Bowling first<input type="text" id="t2" maxlength="24" autocomplete="off" placeholder="e.g. The Galahs"></label>
+    <div class="two">
+      <label class="f">Overs each<select id="overs"></select></label>
+      <label class="f">Wickets each<select id="wkts"></select></label>
+    </div>
+    <label class="tk"><input type="checkbox" id="tip"><span>Tip and run<small>If the bat touches the ball, you must run.</small></span></label>
+    <div class="row"><button class="b main big" id="start" type="button">Start the match</button></div>
+    <p class="msg" id="setupMsg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card board" id="board" hidden>
+    <h2 id="batName">Batting</h2>
+    <p class="score" id="score">0/0</p>
+    <p class="overs" id="overLine">Overs 0.0 of 5</p>
+    <p class="need" id="need" hidden></p>
+    <div class="balls" id="balls"></div>
+    <div class="tipon" id="tipOn" hidden>Tip and run is on: if the bat touches the ball, you must run.</div>
+  </section>
+
+  <section class="card" id="padCard" hidden>
+    <h2>2. Tap each ball</h2>
+    <div class="pad" id="pad">
+      <button type="button" data-ball="0" id="b0">0<small id="b0s">dot ball</small></button>
+      <button type="button" data-ball="1">1<small>run</small></button>
+      <button type="button" data-ball="2">2<small>runs</small></button>
+      <button type="button" data-ball="3">3<small>runs</small></button>
+      <button type="button" data-ball="4" class="r4">4<small>four</small></button>
+      <button type="button" data-ball="6" class="r6">6<small>six</small></button>
+      <button type="button" data-ball="wd" class="wd">Wide<small>+1, bowl again</small></button>
+      <button type="button" data-ball="w" class="out">OUT<small>wicket</small></button>
+      <button type="button" class="undo" id="undo">Undo last ball</button>
+    </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <div class="over" id="innDone" hidden><span id="innText"></span>
+      <div class="row"><button class="b main big" id="next" type="button">Start the second innings</button></div>
+    </div>
+    <div class="over win" id="result" hidden></div>
+    <p class="first" id="firstLine" hidden></p>
+  </section>
+
+  <section class="card tip">
+    <h2>A sun-smart tip</h2>
+    <p>Hot day? Sun protection is recommended when the UV Index is 3 or above. Slip, slop, slap, seek and slide, put sunscreen on again every two hours, and have a water break between overs.</p>
+    <p class="small">Source: Cancer Council Australia (SunSmart). General guide only.</p>
+  </section>
+
+  <section class="card">
+    <h2>3. New match</h2>
+    <div class="row"><button class="b warn" id="reset" type="button">New match</button></div>
+    <p class="small">Clears the scores and keeps the team names. Needs two taps, so nothing is cleared by accident. Saved on this device only: no account, and nothing is sent anywhere.</p>
+  </section>
+  <p class="foot">AiRT Official · Backyard cricket scorer · v1.0 · github.com/airt-gallery</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+var KEY = "backyard-cricket-scorer-data";
+var MAXNAME = 24, MAXBALLS = 400;
+var VALID = {"0": 0, "1": 1, "2": 2, "3": 3, "4": 4, "6": 6, "wd": 1, "w": 0};
+
+// ---- the heart of it: every ball is one small record, and the score is worked out from the list ----
+// A ball is "0".."6" (runs off the bat), "wd" (a wide: 1 run, not a fair ball) or "w" (out).
+function score(balls){
+  var s = {runs: 0, wkts: 0, legal: 0, wides: 0};
+  balls.forEach(function(b){
+    if (b === "wd") { s.runs += 1; s.wides += 1; return; }
+    if (b === "w") { s.wkts += 1; s.legal += 1; return; }
+    s.runs += VALID[b]; s.legal += 1;
+  });
+  return s;
+}
+function overText(legal){ return Math.floor(legal / 6) + "." + (legal % 6); }
+// Is this innings finished? Out of balls, all out, or (second innings) the target passed.
+function isDone(balls, m, target){
+  var s = score(balls);
+  return s.legal >= m.overs * 6 || s.wkts >= m.wkts || (target != null && s.runs >= target);
+}
+// The balls in the over being bowled now (wides included).
+function thisOver(balls){
+  var legal = 0, start = 0;
+  balls.forEach(function(b, i){ if (b !== "wd") { legal++; if (legal % 6 === 0) start = i + 1; } });
+  return balls.slice(start);
+}
+function result(m){
+  var a = score(m.inn[0]), b = score(m.inn[1]);
+  if (b.runs > a.runs) { var w = m.wkts - b.wkts; return {winner: 1, text: m.t[1] + " win by " + w + " wicket" + (w === 1 ? "" : "s") + "!"}; }
+  if (b.runs === a.runs) return {winner: -1, text: "It's a tie! " + a.runs + " runs each."};
+  var r = a.runs - b.runs; return {winner: 0, text: m.t[0] + " win by " + r + " run" + (r === 1 ? "" : "s") + "!"};
+}
+
+var m = fresh(), armed = {};
+function $(id){ return document.getElementById(id); }
+function fresh(t1, t2){ return {v: 1, t: [t1 || "", t2 || ""], overs: 5, wkts: 5, tip: false, started: false, cur: 0, inn: [[], []]}; }
+function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function tidy(s, n){ return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n); }
+function target(){ return m.cur === 1 ? score(m.inn[0]).runs + 1 : null; }
+function matchOver(){ return m.started && m.cur === 1 && isDone(m.inn[1], m, score(m.inn[0]).runs + 1); }
+
+// ---- saving: this device only ----
+function clean(raw){
+  var s = fresh();
+  if (!raw || typeof raw !== "object") return s;
+  if (Array.isArray(raw.t)) s.t = [tidy(raw.t[0], MAXNAME), tidy(raw.t[1], MAXNAME)];
+  var o = parseInt(raw.overs, 10), w = parseInt(raw.wkts, 10);
+  if (o >= 1 && o <= 20) s.overs = o;
+  if (w >= 1 && w <= 10) s.wkts = w;
+  s.tip = raw.tip === true;
+  s.started = raw.started === true && !!s.t[0] && !!s.t[1] && s.t[0].toLocaleLowerCase("en-AU") !== s.t[1].toLocaleLowerCase("en-AU");
+  if (!s.started) return s;
+  var inn = Array.isArray(raw.inn) ? raw.inn : [];
+  // keep only real balls, and stop each innings where it would have finished
+  [0, 1].forEach(function(i){
+    var list = Array.isArray(inn[i]) ? inn[i] : [];
+    var tg = i === 1 ? score(s.inn[0]).runs + 1 : null;
+    for (var k = 0; k < list.length && k < MAXBALLS; k++) {
+      var b = String(list[k]);
+      if (!VALID.hasOwnProperty(b) || typeof list[k] === "object") continue;
+      if (isDone(s.inn[i], s, tg)) break;
+      s.inn[i].push(b);
+    }
+  });
+  s.cur = (raw.cur === 1 && isDone(s.inn[0], s, null)) ? 1 : 0;
+  if (s.cur === 0) s.inn[1] = [];
+  return s;
+}
+function load(){
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { raw = null; }
+  m = clean(raw); render();
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) { say("Couldn't save on this device. The score stays until you close the page.", true); }
+}
+function say(t, err, where){ var e = $(where || "msg"); e.textContent = t; e.className = err ? "msg err" : "msg"; }
+
+// ---- two-tap button ----
+function disarmAll(){ Object.keys(armed).forEach(function(k){ var a = armed[k]; clearTimeout(a.t); a.b.textContent = a.l; a.b.classList.remove("armed"); }); armed = {}; }
+function twoTap(key, btn, label, sure, act){
+  if (armed[key]) { clearTimeout(armed[key].t); delete armed[key]; act(); return; }
+  disarmAll();
+  btn.textContent = sure; btn.classList.add("armed");
+  armed[key] = {b: btn, l: label, t: setTimeout(function(){ delete armed[key]; btn.textContent = label; btn.classList.remove("armed"); }, 5000)};
+}
+
+// ---- actions ----
+function start(){
+  var a = tidy($("t1").value, MAXNAME), b = tidy($("t2").value, MAXNAME);
+  if (!a || !b) { say("Type a name for both teams.", true, "setupMsg"); (a ? $("t2") : $("t1")).focus(); return; }
+  if (a.toLocaleLowerCase("en-AU") === b.toLocaleLowerCase("en-AU")) { say("Give the two teams different names.", true, "setupMsg"); return; }
+  m = fresh(a, b); m.overs = parseInt($("overs").value, 10) || 5; m.wkts = parseInt($("wkts").value, 10) || 5; m.tip = $("tip").checked; m.started = true;
+  save(); say("", false, "setupMsg"); say("Play! " + a + " are batting."); render();
+}
+function ball(b){
+  if (!m.started || !VALID.hasOwnProperty(b)) return;
+  var list = m.inn[m.cur];
+  if (isDone(list, m, target())) return;
+  list.push(b); save();
+  var s = score(list), done = isDone(list, m, target());
+  var words = {"0": m.tip ? "Missed it, no run." : "Dot ball.", "1": "1 run.", "2": "2 runs.", "3": "3 runs.", "4": "Four!", "6": "Six!", "wd": "Wide: 1 run, bowl it again.", "w": "Out!"}[b];
+  if (!done && b !== "wd" && s.legal % 6 === 0) words += " End of over " + (s.legal / 6) + ". New bowler!";
+  say(words); render();
+}
+function undo(){
+  if (!m.started) return;
+  if (m.cur === 1 && !m.inn[1].length) m.cur = 0;
+  if (!m.inn[m.cur].length) { say("Nothing to undo yet.", true); return; }
+  m.inn[m.cur].pop(); save(); say("Last ball undone."); render();
+}
+function nextInnings(){
+  if (m.cur !== 0 || !isDone(m.inn[0], m, null)) return;
+  m.cur = 1; save(); say(m.t[1] + " are batting. Chase it down!"); render();
+}
+
+// ---- drawing (team names go on screen as plain text) ----
+function render(){
+  disarmAll();
+  $("setupCard").hidden = m.started; $("board").hidden = !m.started; $("padCard").hidden = !m.started;
+  if (!m.started) { $("t1").value = m.t[0]; $("t2").value = m.t[1]; $("overs").value = String(m.overs); $("wkts").value = String(m.wkts); $("tip").checked = m.tip; }
+  $("reset").textContent = "New match"; $("reset").classList.remove("armed"); $("reset").disabled = !m.started;
+  if (!m.started) return;
+  var list = m.inn[m.cur], s = score(list), tg = target(), done = isDone(list, m, tg), over = matchOver();
+  $("batName").textContent = m.t[m.cur] + " batting";
+  $("score").textContent = s.runs + "/" + s.wkts;
+  $("overLine").textContent = "Overs " + overText(s.legal) + " of " + m.overs + (s.wides ? " · wides " + s.wides : "");
+  var nd = $("need");
+  if (tg != null && !over) { var left = m.overs * 6 - s.legal, need = tg - s.runs; nd.hidden = false; nd.textContent = "Target " + tg + " · need " + need + " from " + left + " ball" + (left === 1 ? "" : "s"); }
+  else nd.hidden = true;
+  var bx = $("balls"); bx.textContent = "";
+  var cur = thisOver(list);
+  bx.appendChild(el("span", "lbl", done ? "Last balls:" : "This over:"));
+  if (!cur.length && done) cur = list.slice(-6);
+  cur.forEach(function(b){ bx.appendChild(el("span", "ball " + (b === "w" ? "out" : b === "wd" ? "wd" : "r" + b), b === "w" ? "W" : b === "wd" ? "wd" : b === "0" ? "•" : b)); });
+  $("tipOn").hidden = !m.tip;
+  $("b0").firstChild.nodeValue = "0"; $("b0s").textContent = m.tip ? "missed it" : "dot ball";
+  [].forEach.call($("pad").querySelectorAll("button[data-ball]"), function(b){ b.disabled = done; });
+  $("undo").disabled = !(m.inn[0].length || m.inn[1].length);
+  var a = score(m.inn[0]);
+  $("innDone").hidden = !(m.cur === 0 && done);
+  if (m.cur === 0 && done) $("innText").textContent = "Innings over. " + m.t[0] + " made " + a.runs + "/" + a.wkts + ". " + m.t[1] + " need " + (a.runs + 1) + " to win.";
+  $("result").hidden = !over;
+  if (over) $("result").textContent = "Match over. " + result(m).text;
+  $("firstLine").hidden = m.cur !== 1;
+  $("firstLine").textContent = "First innings: " + m.t[0] + " " + a.runs + "/" + a.wkts + " (" + overText(a.legal) + " overs)";
+}
+
+// ---- wiring ----
+for (var i = 1; i <= 20; i++) { var o = el("option", null, String(i)); o.value = String(i); $("overs").appendChild(o); }
+for (var j = 1; j <= 10; j++) { var p = el("option", null, String(j)); p.value = String(j); $("wkts").appendChild(p); }
+$("start").addEventListener("click", start);
+["t1", "t2"].forEach(function(id){ $(id).addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); start(); } }); });
+[].forEach.call($("pad").querySelectorAll("button[data-ball]"), function(b){ b.addEventListener("click", function(){ ball(b.getAttribute("data-ball")); }); });
+$("undo").addEventListener("click", undo);
+$("next").addEventListener("click", nextInnings);
+$("reset").addEventListener("click", function(){
+  twoTap("all", $("reset"), "New match", "Tap again for a new match", function(){ var t = m.t, ov = m.overs, wk = m.wkts, tp = m.tip; m = fresh(t[0], t[1]); m.overs = ov; m.wkts = wk; m.tip = tp; save(); say("", false); render(); say("New match. Check the teams and tap Start.", false, "setupMsg"); });
+});
+window.Cricket = {load: load, score: score, overText: overText, isDone: isDone, thisOver: thisOver, result: result, clean: clean, key: KEY, state: function(){ return JSON.parse(JSON.stringify(m)); }};
+load();
+})();
+</script>
+</body>
+</html>
